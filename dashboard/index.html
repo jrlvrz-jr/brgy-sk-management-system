@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102747">
+  <title>Dashboard — Barangay SK Management System</title>
+  <style>
+    :root {
+      --navy:#102747; --navy2:#193b68; --blue:#2867c7; --pale:#edf4ff;
+      --amber:#f0ad32; --ink:#1d2b3a; --muted:#657487; --line:#e3e9f0;
+      --paper:#fff; --bg:#f3f6fa; --green:#157347; --red:#b42318;
+      --shadow:0 8px 26px rgba(16,39,71,.07);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);background:var(--bg)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;color:var(--navy);background:var(--amber);font-weight:900}
+    .brand h1{font-size:19px;margin:0;color:var(--navy)}
+    .brand p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+    .btn{border:0;border-radius:9px;padding:10px 14px;font-weight:750;transition:.15s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .btn:hover{transform:translateY(-1px);filter:brightness(.97)}
+    .btn-primary{color:#fff;background:var(--blue)}
+    .btn-navy{color:#fff;background:var(--navy)}
+    .btn-amber{color:#2b210e;background:var(--amber)}
+    .btn-light{color:var(--navy);background:#edf2f8}
+    .btn-small{padding:7px 10px;font-size:12px}
+    .app{min-height:100vh;display:grid;grid-template-columns:252px 1fr}
+    .sidebar{background:var(--navy);color:#fff;padding:20px 14px;display:flex;flex-direction:column}
+    .sidebar .brand h1{color:#fff}.sidebar .brand p{color:#b8c7da}
+    .profile-card{margin:24px 2px 18px;padding:13px;border:1px solid #ffffff20;background:#ffffff0b;border-radius:12px}
+    .profile-name{font-weight:800;font-size:14px}
+    .profile-meta{color:#c1ccda;font-size:11px;line-height:1.8;margin-top:5px}
+    .nav-label{color:#91a5bd;text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:9px;padding:9px 10px 7px}
+    .nav-list{display:grid;gap:4px}
+    .nav-item{width:100%;display:flex;gap:10px;align-items:center;text-align:left;color:#d3deeb;border:0;padding:10px;border-radius:9px;background:transparent;font-size:12px;font-weight:650;text-decoration:none}
+    .nav-item:hover,.nav-item.active{color:#fff;background:#ffffff18}
+    .nav-icon{width:18px;text-align:center}
+    .sidebar-foot{margin-top:auto;padding:15px 8px 3px;color:#93a6bc;font-size:10px;line-height:1.5}
+    .main{min-width:0}
+    .topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:12px}
+    .topbar h2{margin:0;color:var(--navy);font-size:19px}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .content{padding:24px 26px 40px;max-width:1450px;margin:auto}
+    .grid{display:grid;gap:16px}
+    .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+    .two-col{grid-template-columns:1.15fr .85fr}
+    .card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:var(--shadow)}
+    .stat-card{display:flex;gap:12px;align-items:center}
+    .stat-icon{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--blue);background:var(--pale);font-size:18px}
+    .stat-value{color:var(--navy);font-size:22px;font-weight:850}
+    .stat-label{margin-top:2px;color:var(--muted);font-size:11px}
+    .card-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 13px;color:var(--navy);font-size:15px}
+    .card-title small{font-size:11px;color:var(--muted);font-weight:500}
+    .hero{background:linear-gradient(120deg,#102747,#24558e);color:#fff;border-radius:15px;padding:23px;margin-bottom:18px;position:relative;overflow:hidden}
+    .hero:after{content:"✦";position:absolute;right:24px;top:-25px;font-size:150px;opacity:.08}
+    .hero h3,.hero p,.hero .btn{position:relative}
+    .hero h3{margin:0 0 7px;font-size:20px}
+    .hero p{margin:0;color:#d9e7f7;max-width:730px;font-size:13px;line-height:1.5}
+    .hero .btn{margin-top:15px}
+    .table-wrap{width:100%;overflow-x:auto}
+    table{border-collapse:collapse;width:100%;min-width:420px;font-size:12px}
+    th{text-align:left;color:#66758a;text-transform:uppercase;letter-spacing:.04em;font-size:10px;padding:10px 9px;background:#f8fafc;border-bottom:1px solid var(--line)}
+    td{padding:11px 9px;border-bottom:1px solid #edf1f5;vertical-align:middle}
+    tr:last-child td{border-bottom:0}
+    .badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;background:#edf2f7;color:#46576c}
+    .badge-blue{background:#e8f1ff;color:#2355a0}.badge-green{background:#e6f5ee;color:#176844}
+    .badge-amber{background:#fff4dc;color:#8a5a00}.badge-red{background:#feeceb;color:#a52a21}
+    .muted{color:var(--muted)}.small{font-size:11px}
+    .feed{display:grid;gap:12px}
+    .issue-card{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fff}
+    .issue-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .issue-text{font-weight:750;color:var(--navy);line-height:1.45}
+    .issue-meta{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:8px;color:var(--muted);font-size:11px}
+    .empty{color:var(--muted);text-align:center;padding:24px 12px;font-size:13px}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:20;background:var(--navy);color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);font-size:13px;max-width:min(90vw,380px)}
+    .mobile-menu{display:none}
+    @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
+    @media(max-width:760px){
+      .app{grid-template-columns:1fr}
+      .sidebar{position:fixed;z-index:10;inset:0 auto 0 0;width:265px;transform:translateX(-105%);transition:transform .2s;box-shadow:15px 0 40px #07172d33}
+      .sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-flex}
+      .topbar{height:62px;padding:0 14px}.topbar h2{font-size:16px}
+      .top-actions .btn{padding:8px;font-size:11px}.content{padding:18px 13px 30px}
+      .stats{gap:10px}.card{padding:14px}
+    }
+    @media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stat-card{padding:10px}.stat-value{font-size:18px}.stat-icon{flex-basis:34px;height:34px}.reset-label{display:none}}
+    @media print{
+      body{background:#fff}.sidebar,.topbar,.no-print,.btn,.hero{display:none!important}
+      .app{display:block}.content{padding:0;max-width:none}.card{box-shadow:none;break-inside:avoid;border:1px solid #bbb}
+      table{min-width:0}
+    }
+  </style>
+</head>
+<body>
+  <div id="appView" class="app">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand"><div class="brand-mark">SK</div><div><h1>Barangay SK Hub</h1><p>Community • Projects • Youth</p></div></div>
+      <div id="profileCard" class="profile-card"></div>
+      <div class="nav-label">Workspace</div>
+      <nav id="navList" class="nav-list">
+        <a class="nav-item active" href="./index.html"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-item" href="../modules/ai_feature.html"><span class="nav-icon">⌕</span>AI Issue &amp; Project Finder</a>
+        <a class="nav-item" href="../modules/auth/"><span class="nav-icon">♙</span>Authentication &amp; RBAC</a>
+      </nav>
+      <div class="sidebar-foot">Youth participation and transparent community programs.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:11px">
+          <button id="mobileMenu" class="btn btn-light mobile-menu" type="button" aria-label="Open menu">☰</button>
+          <h2 id="topTitle">Dashboard</h2>
+        </div>
+        <div class="top-actions">
+          <button id="resetBtn" class="btn btn-light btn-small" type="button">↻ <span class="reset-label">Reset System Data</span></button>
+          <a id="logoutBtn" class="btn btn-navy btn-small" href="../modules/auth/">Log out</a>
+        </div>
+      </header>
+      <div id="content" class="content"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "barangaySkHub.v2";
+      const SESSION_KEY = "barangaySkSession.v2";
+      const ROLES = {
+        youth: "Youth Member",
+        kagawad: "SK Kagawad / Committee Head",
+        admin: "SK Chairperson / Admin"
+      };
+
+      const emptyData = () => ({version:2, users:[], issues:[], projects:[], events:[], announcements:[], activities:[]});
+      let data = loadData();
+      let currentUser = loadCurrentUser();
+      let toastTimer;
+
+      function loadData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          return saved && typeof saved === "object" ? {...emptyData(), ...saved} : emptyData();
+        } catch { return emptyData(); }
+      }
+      function loadCurrentUser() {
+        try {
+          const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+          if (session && session.name) return session;
+        } catch {}
+        return data.users[0] || {
+          id: "guest",
+          name: "SK Member",
+          purok: "Purok 1",
+          role: ROLES.youth,
+          verified: true
+        };
+      }
+      function esc(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({
+          "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+        }[ch]));
+      }
+      function isAdmin() { return currentUser?.role === ROLES.admin; }
+      function roleClass(role) {
+        return role === ROLES.admin ? "badge-amber" : role === ROLES.kagawad ? "badge-blue" : "badge-green";
+      }
+      function notify(message) {
+        const node = document.getElementById("toast");
+        node.textContent = message;
+        node.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => node.classList.add("hidden"), 3200);
+      }
+      function stat(label, value, icon) {
+        return `<div class="card stat-card"><div class="stat-icon">${icon}</div><div><div class="stat-value">${value}</div><div class="stat-label">${label}</div></div></div>`;
+      }
+      function issueCard(issue) {
+        return `<article class="issue-card"><div class="issue-top"><div class="issue-text">${esc(issue.text)}</div><span class="badge badge-blue">${esc(issue.category)}</span></div>
+          <div class="issue-meta"><span>📍 ${esc(issue.purok)}</span><span>By ${esc(issue.authorName)}</span><span>${new Date(issue.createdAt).toLocaleDateString()}</span></div>
+          <div class="issue-meta"><span>👍 ${(issue.upvotes || []).length} confirmations</span></div>
+        </article>`;
+      }
+
+      function renderDashboard() {
+        document.getElementById("profileCard").innerHTML =
+          `<div class="profile-name">${esc(currentUser.name)}</div>
+          <div class="profile-meta"><span class="badge ${roleClass(currentUser.role)}">${esc(currentUser.role)}</span><br>
+          ${esc(currentUser.purok)}${currentUser.role === ROLES.youth && !currentUser.verified ? "<br><span style='color:#ffd47d'>Account pending verification</span>" : ""}</div>`;
+
+        const upcoming = data.events.filter(event => new Date(event.date + "T23:59:59") >= new Date()).length;
+        const approved = data.projects.filter(project => ["Approved","Completed"].includes(project.status)).length;
+        const youthCount = data.users.filter(user => user.role === ROLES.youth).length;
+        const topIssues = [...data.issues].sort((a,b) => (b.upvotes || []).length - (a.upvotes || []).length).slice(0,5);
+        const purokRows = Array.from({length:5},(_,i)=>`Purok ${i+1}`).map(purok => {
+          return `<tr><td>${purok}</td><td>${data.users.filter(user=>user.purok===purok).length}</td><td>${data.issues.filter(issue=>issue.purok===purok).length}</td></tr>`;
+        }).join("");
+
+        document.getElementById("content").innerHTML =
+          `<section class="hero"><h3>Ideas from youth. Action for the community.</h3>
+            <p>Describe a concern in English, Filipino, or Taglish. Find similar reports and explore a practical youth project recommendation.</p>
+            <a class="btn btn-amber" href="../modules/ai_feature.html">✦ Find a Community Solution</a></section>
+          <div class="grid stats">
+            ${stat("Total Registered Youth",youthCount,"♙")}
+            ${stat("Reported Community Issues",data.issues.length,"⌕")}
+            ${stat("Approved SK Projects",approved,"▤")}
+            ${stat("Upcoming Events",upcoming,"◷")}
+          </div>
+          <div class="grid two-col">
+            <section class="card"><h4 class="card-title">Top Trending Community Issues <small>Ranked by upvotes</small></h4>
+              ${topIssues.length?`<div class="feed">${topIssues.map(issue=>issueCard(issue)).join("")}</div>`:`<div class="empty">No community issues have been reported yet.</div>`}
+            </section>
+            <section class="card"><h4 class="card-title">Purok-by-Purok Snapshot</h4>
+              <div class="table-wrap"><table><thead><tr><th>Purok</th><th>Registered users</th><th>Issues</th></tr></thead><tbody>${purokRows}</tbody></table></div>
+              ${isAdmin()?`<button class="btn btn-light btn-small no-print" data-action="print-report" style="margin-top:12px">Print / Export Summary Report</button>`:""}
+            </section>
+          </div>`;
+      }
+
+      document.getElementById("mobileMenu").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem(SESSION_KEY);
+      });
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (!confirm("Reset all SK Management System data in this browser? This cannot be undone.")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(SESSION_KEY);
+        data = emptyData();
+        currentUser = loadCurrentUser();
+        renderDashboard();
+        notify("System data has been reset.");
+      });
+      document.getElementById("content").addEventListener("click", event => {
+        const button = event.target.closest("[data-action='print-report']");
+        if (button && isAdmin()) window.print();
+      });
+
+      renderDashboard();
+    })();
+  </script>
+</body>
+</html>
