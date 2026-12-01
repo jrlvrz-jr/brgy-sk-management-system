@@ -64,8 +64,7 @@ erDiagram
         string committee
         string date
         string status
-    }
-```
         string notes
         string authorName
     }
+```
